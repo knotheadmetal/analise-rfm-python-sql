@@ -1,4 +1,4 @@
-# Projeto de Análise RFM
+# Projeto de Análise RFM 
 
 Este repositório contém um projeto didático de análise RFM (Recência, Frequência, Valor Monetário) para segmentação de clientes, ideal para iniciantes em análise de dados e como item de portfólio.
 

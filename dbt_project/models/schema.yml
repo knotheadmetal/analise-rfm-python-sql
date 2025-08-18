@@ -1,0 +1,88 @@
+version: 2
+
+sources:
+  - name: public
+    database: climate_data
+    schema: public
+    tables:
+      - name: raw_climate_data
+        columns:
+          - name: timestamp
+            data_type: timestamp
+          - name: country
+            data_type: varchar
+          - name: avg_temperature
+            data_type: float
+          - name: co2_emissions
+            data_type: float
+          - name: precipitation
+            data_type: float
+          - name: extreme_events
+            data_type: varchar
+      - name: raw_health_data
+        columns:
+          - name: date
+            data_type: date
+          - name: region
+            data_type: varchar
+          - name: temperature
+            data_type: float
+          - name: respiratory_diseases
+            data_type: float
+          - name: heat_mortality
+            data_type: float
+          - name: air_quality
+            data_type: float
+      - name: raw_earth_surface_temperature
+        columns:
+          - name: date
+            data_type: date
+          - name: latitude
+            data_type: float
+          - name: longitude
+            data_type: float
+          - name: temperature
+            data_type: float
+          - name: uncertainty
+            data_type: float
+
+models:
+  - name: raw_climate_data
+    description: "Dados brutos de clima"
+    columns:
+      - name: timestamp
+        tests:
+          - not_null
+      - name: country
+        tests:
+          - not_null
+
+  - name: silver_climate_data
+    description: "Dados de clima limpos e normalizados"
+    columns:
+      - name: date
+        tests:
+          - not_null
+          - unique
+      - name: avg_temperature
+        tests:
+          - not_null
+
+  - name: gold_daily_climate_summary
+    description: "Sumário diário de dados climáticos"
+    columns:
+      - name: date
+        tests:
+          - not_null
+      - name: daily_avg_temperature
+        tests:
+          - not_null
+
+  - name: mart_climate_health_impact
+    description: "Modelo final de impacto climático na saúde"
+    columns:
+      - name: date
+        tests:
+          - not_null
+
+

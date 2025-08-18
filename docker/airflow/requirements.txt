@@ -1,0 +1,9 @@
+apache-airflow-providers-postgres
+apache-airflow-providers-docker
+pandas
+sqlalchemy
+psycopg2-binary
+fastapi
+uvicorn
+
+

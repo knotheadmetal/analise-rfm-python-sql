@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=climate_data
+      - POSTGRES_USER=climate_user
+      - POSTGRES_PASSWORD=secure_password
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+
+  airflow-webserver:
+    build: ./docker/airflow
+    depends_on:
+      - postgres
+    environment:
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://climate_user:secure_password@postgres/climate_data
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+    ports:
+      - "8080:8080"
+
+  streamlit:
+    build: ./docker/streamlit_app
+    depends_on:
+      - postgres
+    volumes:
+      - ./streamlit_app:/app
+      - ./data:/app/data
+    ports:
+      - "8501:8501"
+
+

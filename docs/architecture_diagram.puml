@@ -1,0 +1,45 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+
+Container_Boundary(platform, "Plataforma de Monitoramento Climático e Saúde Pública") {
+
+    System_Boundary(data_ingestion, "Camada de Ingestão de Dados") {
+        Container(csv_extractor, "CSV Extractor", "Python", "Extrai dados de arquivos CSV/Excel.")
+        Container(postgres_extractor, "PostgreSQL Extractor", "Python", "Extrai dados de bancos de dados PostgreSQL.")
+        Container(api_simulator, "API Simulator", "FastAPI", "Simula extração de dados de APIs (Kaggle).")
+    }
+
+    Container(postgresql_db, "PostgreSQL Database", "Banco de Dados", "Armazena dados brutos e transformados.")
+
+    System_Boundary(data_transformation, "Camada de Transformação de Dados") {
+        Container(dbt_core, "DBT Core", "SQL/Python", "Transforma e modela dados em camadas (Raw, Silver, Gold, Marts).")
+    }
+
+    Container(apache_airflow, "Apache Airflow", "Python", "Orquestra e agenda pipelines de dados.")
+
+    System_Boundary(data_visualization, "Camada de Visualização") {
+        Container(streamlit_app, "Streamlit Dashboard", "Python", "Apresenta dashboards interativos de clima e saúde.")
+        Container(plotly, "Plotly", "Python Library", "Gera visualizações interativas para o Streamlit.")
+    }
+
+    Container(great_expectations, "Great Expectations", "Python", "Garante a qualidade e validação dos dados.")
+
+}
+
+Rel(csv_extractor, postgresql_db, "Escreve dados brutos em", "SQL")
+Rel(postgres_extractor, postgresql_db, "Lê dados de", "SQL")
+Rel(api_simulator, postgresql_db, "Escreve dados brutos em", "SQL")
+Rel(apache_airflow, csv_extractor, "Dispara extração via", "Python Operator")
+Rel(apache_airflow, postgres_extractor, "Dispara extração via", "Python Operator")
+Rel(apache_airflow, dbt_core, "Orquestra transformações via", "BashOperator")
+Rel(dbt_core, postgresql_db, "Lê e Escreve dados em", "SQL")
+Rel(streamlit_app, postgresql_db, "Lê dados transformados de", "SQL")
+Rel(streamlit_app, plotly, "Utiliza para", "Visualização")
+Rel(great_expectations, postgresql_db, "Valida dados em", "Python")
+Rel(apache_airflow, great_expectations, "Integra validações via", "Python Operator")
+
+@enduml
+
+
